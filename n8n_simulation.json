@@ -1,0 +1,168 @@
+{
+    "name": "AutoParts Inc. Agent Simulation",
+    "nodes": [
+        {
+            "parameters": {},
+            "name": "Start",
+            "type": "n8n-nodes-base.start",
+            "typeVersion": 1,
+            "position": [
+                250,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "values": {
+                    "string": [
+                        {
+                            "name": "defect_rate",
+                            "value": "16"
+                        },
+                        {
+                            "name": "machine_id",
+                            "value": "M-24"
+                        }
+                    ]
+                }
+            },
+            "name": "Quality Sentinel (Mock Data)",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 1,
+            "position": [
+                450,
+                300
+            ],
+            "notes": "Simulates detecting a high defect rate (16%)"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "number": [
+                        {
+                            "value1": "={{$node[\"Quality Sentinel (Mock Data)\"].json[\"defect_rate\"]}}",
+                            "operation": "larger",
+                            "value2": 15
+                        }
+                    ]
+                }
+            },
+            "name": "Defect Threshold Check",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 1,
+            "position": [
+                650,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "url": "https://randomuser.me/api/",
+                "options": {}
+            },
+            "name": "Predictive Guardian (Check Health)",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 1,
+            "position": [
+                850,
+                200
+            ],
+            "notes": "Mock API call to check machine health status"
+        },
+        {
+            "parameters": {
+                "values": {
+                    "string": [
+                        {
+                            "name": "action",
+                            "value": "Reschedule Production"
+                        },
+                        {
+                            "name": "reason",
+                            "value": "High Defect Rate + Machine Vibration Detected"
+                        }
+                    ]
+                }
+            },
+            "name": "Dynamic Scheduler (Re-optimize)",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 1,
+            "position": [
+                1050,
+                200
+            ]
+        },
+        {
+            "parameters": {
+                "values": {
+                    "string": [
+                        {
+                            "name": "status",
+                            "value": "Normal Operation"
+                        }
+                    ]
+                }
+            },
+            "name": "Log Normal Status",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 1,
+            "position": [
+                850,
+                400
+            ]
+        }
+    ],
+    "connections": {
+        "Start": {
+            "main": [
+                [
+                    {
+                        "node": "Quality Sentinel (Mock Data)",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Quality Sentinel (Mock Data)": {
+            "main": [
+                [
+                    {
+                        "node": "Defect Threshold Check",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Defect Threshold Check": {
+            "main": [
+                [
+                    {
+                        "node": "Predictive Guardian (Check Health)",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Log Normal Status",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Predictive Guardian (Check Health)": {
+            "main": [
+                [
+                    {
+                        "node": "Dynamic Scheduler (Re-optimize)",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    }
+}
